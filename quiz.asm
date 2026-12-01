@@ -1,7 +1,8 @@
+ORG 100H                     ; COM program: code starts at offset 100h
 JMP START
 
 ; Data section
-ANSWERS DB 'BBCDABCDAB'      ; correct answers for 10 questions
+ANSWERS DB 'BBCDABADAB'      ; correct answers for 10 questions
 USER_ANS DB 10 DUP(0)        ; array to store user's answers
 SCORE DB 0                   ; number of correct answers (0-10)
 PERCENT DB 0                 ; percentage score (0-100)
@@ -45,7 +46,7 @@ Q10 DB 'Smallest prime?', 0DH, 0AH
     DB 'A) 1  B) 2  C) 3  D) 0', 0DH, 0AH, '$'
 
 ANS_PROMPT DB 'Answer: ', '$'
-ERR_MSG DB 'Invalid!', 0DH, 0AH, '$'
+ERR_MSG DB 0DH, 0AH, 'Invalid!', 0DH, 0AH, '$'
 RESULT_MSG DB 0DH, 0AH, 'Results:', 0DH, 0AH, '$'
 SCORE_TXT DB 'Score: ', '$'
 SLASH DB '/', '$'
@@ -84,6 +85,13 @@ QUIZ_LOOP:
     ; question number = 11 - CX (when CX=10, Q#=1; when CX=1, Q#=10)
     MOV AL, 11
     SUB AL, CL
+    CMP AL, 10              ; question 10 needs two digits
+    JNE ONE_DIGIT
+    MOV DL, '1'             ; print the '1' of "10"
+    MOV AH, 02H
+    INT 21H
+    MOV AL, 0               ; then print '0' below
+ONE_DIGIT:
     ADD AL, '0'             ; convert to ASCII
     MOV DL, AL
     MOV AH, 02H
